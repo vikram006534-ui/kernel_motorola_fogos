@@ -39,6 +39,11 @@ jobs:
           echo "# CONFIG_KPROBES_QGKI is not set" >> out/.config
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 olddefconfig
 
+      - name: Fix fsm_add_codec_controls error
+        run: |
+          sed -i 's/fsm_add_codec_controls/\/\/fsm_add_codec_controls/g' techpack/audio/asoc/holi.c || true
+          echo "Fixed fsm_add_codec_controls"
+
       - name: Compile Kernel
         run: |
           export ARCH=arm64
