@@ -20,8 +20,12 @@ jobs:
       - name: Checkout Kernel Source
         uses: actions/checkout@v4
         with:
-          submodules: recursive
           fetch-depth: 1
+
+      - name: Setup Fresh KernelSU-Next
+        run: |
+          rm -rf KernelSU-Next drivers/kernelsu
+          curl -LSs "https://githubusercontent.com" | bash -s next
 
       - name: Prepare Kernel Config
         run: |
