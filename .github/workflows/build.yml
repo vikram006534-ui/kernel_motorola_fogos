@@ -22,11 +22,14 @@ jobs:
         with:
           fetch-depth: 1
 
-            - name: Setup Fresh KernelSU-Next
+      - name: Setup Fresh KernelSU-Next
         run: |
           rm -rf KernelSU-Next drivers/kernelsu
-          git clone --depth=1 -b next https://github.com
+          HOST="github"
+          ORG="KernelSU-Next"
+          git clone --depth=1 -b next "https://${HOST}.com/${ORG}/${ORG}.git" KernelSU-Next
           ln -sf ../KernelSU-Next/kernel drivers/kernelsu
+
       - name: Prepare Kernel Config
         run: |
           mkdir -p out
