@@ -48,15 +48,16 @@ jobs:
           cp -v out/arch/arm64/boot/Image* KernelOut/ || true
           cp -v out/arch/arm64/boot/dtbo.img KernelOut/ || true
           cp -v out/arch/arm64/boot/dtb* KernelOut/ || true
-          
           echo "======= Kernel Files ======="
           ls -lh KernelOut/
-          
           cd KernelOut
           zip -r9 ../MotoG45-KernelSU-fogos.zip *
-          
           echo "======= Final Zip ======="
           ls -lh ../MotoG45-KernelSU-fogos.zip
 
       - name: Upload Kernel Zip
-        uses: actions/upload-artifact@v
+        uses: actions/upload-artifact@v4
+        with:
+          name: MotoG45-KernelSU-fogos
+          path: MotoG45-KernelSU-fogos.zip
+          retention-days: 7
