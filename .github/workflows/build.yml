@@ -25,9 +25,7 @@ jobs:
       - name: Setup Fresh KernelSU-Next
         run: |
           rm -rf KernelSU-Next drivers/kernelsu
-          HOST="github"
-          ORG="KernelSU-Next"
-          git clone --depth=1 -b next "https://${HOST}.com/${ORG}/${ORG}.git" KernelSU-Next
+          git clone --depth=1 -b dev https://github.com/KernelSU-Next/KernelSU-Next.git KernelSU-Next
           ln -sf ../KernelSU-Next/kernel drivers/kernelsu
 
       - name: Prepare Kernel Config
@@ -47,14 +45,26 @@ jobs:
       - name: Package Kernel Out
         run: |
           mkdir -p KernelOut
-          cp out/arch/arm64/boot/Image* KernelOut/ || true
-          cp out/arch/arm64/boot/dtbo.img KernelOut/ || true
-          cp out/arch/arm64/boot/dtb* KernelOut/ || true
+          
+          # Copy all important kernel files
+          cp -v out/arch/arm64/boot/Image* KernelOut/ || true
+          cp -v out/arch/arm64/boot/dtbo.img KernelOut/ || true
+          cp -v out/arch/arm64/boot/dtb* KernelOut/ || true
+          
+          # Check files
+          echo "======= Kernel Files ======="
+          ls -lh KernelOut/
+          
+          # Create Zip
           cd KernelOut
-          zip -r9 ../MotoG45-Kernel-Files.zip *
+          zip -r9 ../MotoG45-KernelSU-fogos.zip *
+          
+          echo "======= Final Zip ======="
+          ls -lh ../MotoG45-KernelSU-fogos.zip
 
       - name: Upload Kernel Zip
         uses: actions/upload-artifact@v4
         with:
-          name: MotoG45-Kernel-Files
-          path: MotoG45-Kernel-Files.zip
+          name: MotoG45-KernelSU-fogos
+          path: MotoG45-KernelSU-fogos.zip
+          retention-days: 7
