@@ -12,25 +12,16 @@ jobs:
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
           sudo apt-get clean
 
-      - name: Install Dependencies
+      - name: Install Dependencies and Clang
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison build-essential ccache curl flex git libssl-dev libelf-dev python3 python-is-python3 zip unzip wget cpio
+          sudo apt-get install -y bc bison build-essential ccache curl flex git libssl-dev libelf-dev python3 python-is-python3 zip unzip wget cpio clang lld llvm binutils-aarch64-linux-gnu binutils-arm-linux-gnueabi
 
       - name: Checkout Kernel Source
         uses: actions/checkout@v4
         with:
           submodules: recursive
           fetch-depth: 1
-
-      - name: Download Proton Clang
-        run: |
-          mkdir -p toolchain
-          cd toolchain
-          wget -q https://github.com -O clang.zip
-          unzip -q clang.zip
-          mv proton-clang-master/* .
-          rm -rf clang.zip proton-clang-master
 
       - name: Enable KernelSU & SUSFS Configs
         run: |
@@ -39,26 +30,22 @@ jobs:
 
       - name: Compile Kernel
         run: |
-          export PATH="$PWD/toolchain/bin:$PATH"
           export ARCH=arm64
           export SUBARCH=arm64
           make O=out ARCH=arm64 vendor/fogos_stock-config
-          make -j$(nproc --all) O=out ARCH=arm64 CC=clang CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- Image.gz-dtb dtbo.img || make -j$(nproc --all) O=out ARCH=arm64 CC=clang CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- Image.gz-dtb
+          make -j$(nproc --all) O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- Image.gz-dtb dtbo.img || make -j$(nproc --all) O=out ARCH=arm64 CC=clang LLVM=1 LLVM_IAS=1 CROSS_COMPILE=aarch64-linux-gnu- CROSS_COMPILE_ARM32=arm-linux-gnueabi- Image.gz-dtb
 
-      - name: Package AnyKernel3
+      - name: Package Kernel Out
         run: |
-          git clone --depth=1 https://github.com AnyKernel3
-          rm -rf AnyKernel3/.git AnyKernel3/README.md AnyKernel3/LICENSE
-          sed -i 's/do.devicecheck=1/do.devicecheck=0/g' AnyKernel3/anykernel.sh
-          sed -i 's!block=/dev/block/platform/omap/omap_hsmmc.0/by-name/boot;!block=auto;!g' AnyKernel3/anykernel.sh
-          sed -i 's/is_slot_device=0;/is_slot_device=auto;/g' AnyKernel3/anykernel.sh
-          cp out/arch/arm64/boot/Image.gz-dtb AnyKernel3/
-          if [ -f out/arch/arm64/boot/dtbo.img ]; then cp out/arch/arm64/boot/dtbo.img AnyKernel3/; fi
-          cd AnyKernel3
-          zip -r9 ../MotoG45-KernelSU-SUSFS.zip *
+          mkdir -p KernelOut
+          cp out/arch/arm64/boot/Image* KernelOut/ || true
+          cp out/arch/arm64/boot/dtbo.img KernelOut/ || true
+          cp out/arch/arm64/boot/dtb* KernelOut/ || true
+          cd KernelOut
+          zip -r9 ../MotoG45-Kernel-Files.zip *
 
       - name: Upload Kernel Zip
         uses: actions/upload-artifact@v4
         with:
-          name: MotoG45-KernelSU-SUSFS
-          path: MotoG45-KernelSU-SUSFS.zip
+          name: MotoG45-Kernel-Files
+          path: MotoG45-Kernel-Files.zip
