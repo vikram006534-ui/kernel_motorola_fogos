@@ -34,6 +34,9 @@ jobs:
           cp arch/arm64/configs/vendor/fogos_stock-config out/.config
           echo "CONFIG_KSU=y" >> out/.config
           echo "CONFIG_KSU_SUSFS=y" >> out/.config
+          echo "CONFIG_KSU_MANUAL_HOOK=y" >> out/.config
+          echo "# CONFIG_KPROBES is not set" >> out/.config
+          echo "# CONFIG_KPROBES_QGKI is not set" >> out/.config
           make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 olddefconfig
 
       - name: Compile Kernel
